@@ -55,7 +55,7 @@ def diff_spearman(pred, target, wts=None, regularization_strength=1e-2):
     correlation = wcor(pred_rank, target_rank, wts)
     return correlation
 
-def wcor(x: torch.Tensor, y: torch.Tensor, w: torch.Tensor) -> torch.Tensor:
+def wcor(x: torch.Tensor, y: torch.Tensor, w: torch.Tensor, epsilon: float = 1e-7) -> torch.Tensor:
     """Weighted Pearson correlation coefficient between rows of x and y.
     
     Computes weighted correlation: cor(x,y) = cov_w(x,y) / sqrt(var_w(x) * var_w(y))
@@ -98,7 +98,9 @@ def wcor(x: torch.Tensor, y: torch.Tensor, w: torch.Tensor) -> torch.Tensor:
     cxx = ((x.t() - mx).t().square() * wn).sum(dim=1)
     cyy = ((y.t() - my).t().square() * wn).sum(dim=1)
 
-    return cxy / (cxx * cyy).sqrt()
+    # Add a small epsilon to the denominator to avoid division-by-zero
+    # which can produce NaN/inf when variances are extremely small.
+    return cxy / ((cxx * cyy).sqrt() + epsilon)
 
 
 
